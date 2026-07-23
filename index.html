@@ -40,13 +40,24 @@
     backdrop-filter:blur(8px);
     border-bottom:1px solid var(--line);
   }
-  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;max-width:920px;}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;max-width:920px;gap:16px;}
   .logo{color:var(--accent);font-weight:600;}
   .logo span{color:var(--text-dim);}
-  .navlinks{display:flex;gap:22px;list-style:none;}
+  .navlinks{display:flex;align-items:center;gap:22px;list-style:none;}
   .navlinks a{color:var(--text-dim);text-decoration:none;font-size:13px;transition:color .2s;}
   .navlinks a:hover{color:var(--accent);}
   .navlinks a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .clock{color:var(--text-dim);font-size:12px;letter-spacing:.5px;white-space:nowrap;}
+  .clock b{color:var(--accent);font-weight:500;}
+
+  /* CURSOR GLOW */
+  .cursor-glow{
+    position:fixed;top:0;left:0;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle, rgba(62,224,140,.10), transparent 70%);
+    pointer-events:none;z-index:5;transform:translate(-50%,-50%);
+    transition:opacity .3s;opacity:0;
+  }
+  @media (hover:hover){ .cursor-glow{opacity:1;} }
 
   /* HERO */
   .hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding-top:56px;}
@@ -65,6 +76,16 @@
   @keyframes blink{50%{opacity:0;}}
   .hero-sub{margin-top:20px;max-width:560px;color:var(--text-dim);font-size:14px;}
   .hero-cta{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap;}
+  .status-line{
+    margin-top:26px;display:flex;align-items:center;gap:8px;
+    font-size:12px;color:var(--text-dim);
+  }
+  .status-dot{
+    width:8px;height:8px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 8px var(--accent);
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
   .btn{
     font-family:var(--mono);
     font-size:13px;
@@ -123,6 +144,18 @@
   .stat b{display:block;font-size:clamp(28px,5vw,40px);color:var(--accent);font-weight:700;}
   .stat span{font-size:12px;color:var(--text-dim);letter-spacing:.5px;}
 
+  /* ACTIVITY / HEATMAP */
+  .heatmap-wrap{overflow-x:auto;padding-bottom:6px;}
+  .heatmap{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);gap:3px;width:max-content;}
+  .heatmap .cell{width:12px;height:12px;border-radius:2px;background:var(--line);}
+  .heatmap .cell[data-lvl="1"]{background:rgba(62,224,140,.25);}
+  .heatmap .cell[data-lvl="2"]{background:rgba(62,224,140,.5);}
+  .heatmap .cell[data-lvl="3"]{background:rgba(62,224,140,.75);}
+  .heatmap .cell[data-lvl="4"]{background:var(--accent);}
+  .heatmap-legend{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11px;color:var(--text-dim);}
+  .heatmap-legend .cell{width:11px;height:11px;border-radius:2px;}
+  .activity-note{margin-top:14px;font-size:12px;color:var(--text-dim);}
+
   /* TERMINAL */
   .terminal{
     background:var(--bg-alt);
@@ -165,9 +198,12 @@
       <li><a href="#skills">yetenekler</a></li>
       <li><a href="#terminal">terminal</a></li>
       <li><a href="#contact">iletisim</a></li>
+      <li class="clock" id="clock">TR <b>--:--:--</b></li>
     </ul>
   </div>
 </nav>
+
+<div class="cursor-glow" id="cursorGlow"></div>
 
 <div class="wrap">
   <section class="hero">
@@ -179,6 +215,7 @@
       <a class="btn primary" href="#contact">İletişime Geç</a>
       <a class="btn" href="#cv" download>CV İndir ↓</a>
     </div>
+    <div class="status-line"><span class="status-dot"></span> Sistem durumu: <span id="statusText">çevrimiçi</span></div>
   </section>
 
   <section id="about">
@@ -238,8 +275,26 @@
     </div>
   </section>
 
-  <section id="terminal">
+  <section id="activity">
     <div class="eyebrow">// 03</div>
+    <h2 class="reveal">GitHub Aktivitesi</h2>
+    <div class="heatmap-wrap reveal">
+      <div class="heatmap" id="heatmap"></div>
+    </div>
+    <div class="heatmap-legend reveal">
+      az
+      <span class="cell" style="background:var(--line);"></span>
+      <span class="cell" style="background:rgba(62,224,140,.25);"></span>
+      <span class="cell" style="background:rgba(62,224,140,.5);"></span>
+      <span class="cell" style="background:rgba(62,224,140,.75);"></span>
+      <span class="cell" style="background:var(--accent);"></span>
+      çok
+    </div>
+    <p class="activity-note reveal" id="activityNote">GitHub'daki son 90 günlük genel aktivite yükleniyor...</p>
+  </section>
+
+  <section id="terminal">
+    <div class="eyebrow">// 04</div>
     <h2 class="reveal">Terminal</h2>
     <div class="terminal reveal">
       <div class="term-bar">
@@ -249,7 +304,7 @@
       <div class="term-body" id="term-body">
         <div class="term-row"><span class="p">uslanmaz@dev</span>:~$&nbsp;<span id="term-log"></span></div>
       </div>
-      <div class="term-hint" style="padding:0 20px 16px;">deneyin: <b>whoami</b>, <b>skills</b>, <b>contact</b>, <b>help</b></div>
+      <div class="term-hint" style="padding:0 20px 16px;">deneyin: <b>whoami</b>, <b>skills</b>, <b>contact</b>, <b>help</b> · <b>Ctrl+K</b> ile odaklan</div>
       <div style="padding:0 20px 18px;">
         <div class="term-row">
           <span class="p">$</span>
@@ -260,11 +315,11 @@
   </section>
 
   <section id="contact">
-    <div class="eyebrow">// 04</div>
+    <div class="eyebrow">// 05</div>
     <h2 class="reveal">İletişim</h2>
     <p class="reveal" style="color:var(--text-dim);max-width:520px;">Bir proje fikri mi var, yoksa mevcut bir sistemi mi geliştirmek istiyorsun? Yazman yeterli.</p>
     <div class="contact-row reveal">
-      <a class="btn primary" href="mailto:uslanmazdev@icloud.com.com">✉ E-posta Gönder</a>
+      <a class="btn primary" href="mailto:uslanmazdev@icloud.com">✉ E-posta Gönder</a>
       <a class="btn" href="https://github.com/uslanmazdev" target="_blank" rel="noopener">GitHub</a>
       <a class="btn" href="https://uslanmazdev.com.tr" target="_blank" rel="noopener">uslanmazdev.com.tr</a>
     </div>
@@ -329,6 +384,101 @@
   tick();
 })();
 
+// ---- Canlı saat (TR) ----
+(function(){
+  const el = document.getElementById('clock');
+  function tick(){
+    const now = new Date();
+    const t = now.toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+    el.innerHTML = 'TR <b>' + t + '</b>';
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+// ---- Cursor glow ----
+(function(){
+  const glow = document.getElementById('cursorGlow');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced) return;
+  window.addEventListener('pointermove', (e)=>{
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
+  });
+})();
+
+// ---- Konami kod easter egg ----
+(function(){
+  const seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let pos = 0;
+  window.addEventListener('keydown', (e)=>{
+    const key = e.key.length===1 ? e.key.toLowerCase() : e.key;
+    if(key === seq[pos]) pos++; else pos = (key === seq[0]) ? 1 : 0;
+    if(pos === seq.length){
+      pos = 0;
+      document.documentElement.style.setProperty('--accent', '#8c6ef2');
+      document.documentElement.style.setProperty('--accent-2', '#3ee08c');
+      const note = document.getElementById('statusText');
+      if(note) note.textContent = 'gizli mod aktif 👾';
+    }
+  });
+})();
+
+// ---- Ctrl+K: terminale odaklan ----
+(function(){
+  window.addEventListener('keydown', (e)=>{
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k'){
+      e.preventDefault();
+      const input = document.getElementById('term-input');
+      document.getElementById('terminal').scrollIntoView({behavior:'smooth', block:'center'});
+      setTimeout(()=>input && input.focus(), 300);
+    }
+  });
+})();
+
+// ---- GitHub aktivite heatmap (gerçek veri) ----
+(function(){
+  const grid = document.getElementById('heatmap');
+  const note = document.getElementById('activityNote');
+  const DAYS = 90;
+
+  const today = new Date();
+  const counts = {};
+  for(let i=0;i<DAYS;i++){
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    counts[d.toISOString().slice(0,10)] = 0;
+  }
+
+  fetch('https://api.github.com/users/uslanmazdev/events/public')
+    .then(r=>{ if(!r.ok) throw new Error('rate-limit'); return r.json(); })
+    .then(events=>{
+      events.forEach(ev=>{
+        const day = ev.created_at.slice(0,10);
+        if(day in counts) counts[day]++;
+      });
+      renderGrid();
+      note.textContent = 'Son ' + DAYS + ' günlük genel GitHub olay aktivitesi (uslanmazdev)';
+    })
+    .catch(()=>{
+      renderGrid();
+      note.textContent = 'GitHub verisi şu an alınamadı — API sınırı ya da bağlantı sorunu olabilir.';
+    });
+
+  function renderGrid(){
+    grid.innerHTML = '';
+    const days = Object.keys(counts).sort();
+    days.forEach(day=>{
+      const c = counts[day];
+      const lvl = c===0 ? 0 : c===1 ? 1 : c<=3 ? 2 : c<=6 ? 3 : 4;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.lvl = lvl;
+      cell.title = day + ' — ' + c + ' olay';
+      grid.appendChild(cell);
+    });
+  }
+})();
+
 // ---- Scroll reveal ----
 (function(){
   const els = document.querySelectorAll('.reveal');
@@ -384,7 +534,8 @@
     whoami: "Uslanmaz.DEV — Full-Stack Developer\nElectron, React Native, SQL Server odaklı yazılım geliştirici.",
     skills: "React · Electron · React Native · Node.js · SQL Server · PostgreSQL · Docker · Wine",
     contact: "E-posta: uslanmazdev@icloud.com\nGitHub: github.com/uslanmazdev\nSite: uslanmazdev.com.tr",
-    help: "Kullanılabilir komutlar: whoami, skills, contact, clear, help"
+    help: "Kullanılabilir komutlar: whoami, skills, contact, clear, help",
+    sudo: "Yetkin yok ama iyi niyetine teşekkürler. 😄"
   };
 
   function printOutput(text){
@@ -393,6 +544,22 @@
     out.textContent = text;
     body.insertBefore(out, body.lastElementChild.nextSibling);
     body.scrollTop = body.scrollHeight;
+  }
+
+  // basit levenshtein — yakın komut önerisi için
+  function distance(a,b){
+    const dp = Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);
+    for(let j=0;j<=b.length;j++) dp[0][j]=j;
+    for(let i=1;i<=a.length;i++)
+      for(let j=1;j<=b.length;j++)
+        dp[i][j] = a[i-1]===b[j-1] ? dp[i-1][j-1] : 1+Math.min(dp[i-1][j-1],dp[i-1][j],dp[i][j-1]);
+    return dp[a.length][b.length];
+  }
+  function suggest(cmd){
+    const known = Object.keys(commands).concat(['clear']);
+    let best=null, bestD=Infinity;
+    known.forEach(k=>{ const d=distance(cmd,k); if(d<bestD){bestD=d; best=k;} });
+    return bestD<=2 ? best : null;
   }
 
   input.addEventListener('keydown', (e)=>{
@@ -409,7 +576,8 @@
     } else if(commands[cmd]){
       printOutput(commands[cmd]);
     } else if(cmd){
-      printOutput(`komut bulunamadı: ${raw}\n'help' yazarak komutları görebilirsin.`);
+      const s = suggest(cmd);
+      printOutput(`komut bulunamadı: ${raw}` + (s ? `\nşunu mu demek istedin: ${s}?` : `\n'help' yazarak komutları görebilirsin.`));
     }
     input.value = '';
     body.scrollTop = body.scrollHeight;
