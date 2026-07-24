@@ -140,6 +140,21 @@
   }
   .badge:hover{border-color:var(--accent-2);color:#fff;background:rgba(140,110,242,.08);}
 
+  /* CERT BADGES */
+  .cert-badges{display:flex;flex-wrap:wrap;gap:10px;}
+  .cert-badge{
+    display:flex;align-items:center;gap:8px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:8px 14px;
+    font-size:12.5px;
+    color:var(--text-dim);
+    background:var(--bg-alt);
+    transition:border-color .2s, color .2s, transform .15s;
+  }
+  .cert-badge:hover{border-color:var(--accent);color:#fff;transform:translateY(-2px);}
+  .cert-badge .ico{color:var(--accent);font-size:13px;flex-shrink:0;}
+
   /* STATS */
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;}
   @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr);}}
@@ -281,6 +296,29 @@
       <div class="stat"><b data-target="6">0</b><span>YIL DENEYİM</span></div>
       <div class="stat"><b data-target="12">0</b><span>ENTEGRASYON</span></div>
       <div class="stat"><b data-target="99">0</b><span>KAHVE / HAFTA</span></div>
+    </div>
+
+    <div class="skill-cat reveal" style="margin-top:50px;">
+      <h3>Sertifikalar</h3>
+      <div class="cert-badges">
+        <span class="cert-badge"><span class="ico">✓</span>Her Yönüyle SQL Server</span>
+        <span class="cert-badge"><span class="ico">✓</span>Docker Temelleri</span>
+        <span class="cert-badge"><span class="ico">✓</span>Kali Linux</span>
+        <span class="cert-badge"><span class="ico">✓</span>Sızma Testi</span>
+        <span class="cert-badge"><span class="ico">✓</span>Güvenli Yazılım Geliştirme</span>
+        <span class="cert-badge"><span class="ico">✓</span>Bilgi Güvenliği Yönetim Sistemi</span>
+        <span class="cert-badge"><span class="ico">✓</span>Siber Olay Tespit ve Müdahale</span>
+        <span class="cert-badge"><span class="ico">✓</span>Fortinet Güvenlik Duvarı Temelleri</span>
+        <span class="cert-badge"><span class="ico">✓</span>PostgreSQL için SQL Dili</span>
+        <span class="cert-badge"><span class="ico">✓</span>Node.js ile Web Programlama</span>
+        <span class="cert-badge"><span class="ico">✓</span>İleri Ağ Teknolojileri</span>
+        <span class="cert-badge"><span class="ico">✓</span>Ağ Teknolojileri ve Cihaz Yönetimi</span>
+        <span class="cert-badge"><span class="ico">✓</span>Windows İşletim Sistemleri Güvenliği</span>
+        <span class="cert-badge"><span class="ico">✓</span>React JS</span>
+        <span class="cert-badge"><span class="ico">✓</span>JavaScript</span>
+        <span class="cert-badge"><span class="ico">✓</span>IHA-0 (Sportif/Amatör)</span>
+        <span class="cert-badge"><span class="ico">✓</span>IHA-1 (Sportif/Amatör)</span>
+      </div>
     </div>
   </section>
 
