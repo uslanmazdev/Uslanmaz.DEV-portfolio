@@ -407,7 +407,19 @@
     }
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduced) setInterval(draw, 55);
+  if(!reduced){
+    setInterval(draw, 55);
+  } else {
+    // hareket azaltma açıksa: tek statik kare çiz, boş siyah kalmasın
+    ctx.fillStyle = '#0a0e14';
+    ctx.fillRect(0,0,w,h);
+    ctx.font = '14px monospace';
+    for(let i=0;i<cols;i++){
+      const text = chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillStyle = Math.random()>0.9 ? 'rgba(140,110,242,.5)' : 'rgba(62,224,140,.35)';
+      ctx.fillText(text, i*18, Math.random()*h);
+    }
+  }
 })();
 
 // ---- Typing effect ----
